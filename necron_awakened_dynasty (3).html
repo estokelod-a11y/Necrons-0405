@@ -1,0 +1,1197 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Necron Awakened Dynasty – 1000 PT</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Rajdhani:wght@400;500;600;700&family=Barlow+Condensed:wght@400;600;700&display=swap');
+
+  :root {
+    --bg: #050a0e;
+    --bg2: #071210;
+    --bg3: #0a1c14;
+    --border: #0f3320;
+    --border-bright: #1a6640;
+    --green: #00ff64;
+    --green-light: #4dff8a;
+    --green-mid: #00c44e;
+    --green-dim: #006628;
+    --text: #c8e6c9;
+    --text-dim: #4a7a5a;
+    --text-bright: #e8fff0;
+    --red: #ff5722;
+    --orange: #ffb74d;
+    --tag-bg: rgba(0, 255, 100, 0.1);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Rajdhani', sans-serif;
+    min-height: 100vh;
+    padding: 0;
+    background-image:
+      radial-gradient(ellipse at 20% 0%, rgba(0,255,100,0.05) 0%, transparent 50%),
+      radial-gradient(ellipse at 80% 100%, rgba(0,150,60,0.04) 0%, transparent 50%);
+  }
+
+  /* HEADER */
+  .header {
+    padding: 28px 32px 20px;
+    border-bottom: 1px solid var(--border);
+    background: linear-gradient(180deg, rgba(0,50,20,0.25) 0%, transparent 100%);
+    position: relative;
+    overflow: hidden;
+  }
+  .header::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--green-dim), var(--green), var(--green-dim), transparent);
+  }
+  .header-title {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 26px;
+    color: var(--green);
+    letter-spacing: 6px;
+    text-transform: uppercase;
+    text-shadow: 0 0 30px rgba(0,255,100,0.5);
+  }
+  .header-sub {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 11px;
+    color: var(--text-dim);
+    letter-spacing: 4px;
+    margin-top: 4px;
+  }
+  .necron-symbol {
+    position: absolute;
+    right: 32px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 72px;
+    color: rgba(0,255,100,0.04);
+    font-weight: 900;
+    font-family: 'Share Tech Mono', monospace;
+    letter-spacing: -2px;
+    user-select: none;
+  }
+
+  /* RULES BAR */
+  .rules-bar {
+    padding: 16px 32px;
+    border-bottom: 1px solid var(--border);
+    background: rgba(5,12,8,0.8);
+  }
+  .rules-label {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 10px;
+    color: var(--text-dim);
+    letter-spacing: 3px;
+    margin-bottom: 10px;
+  }
+  .rules-buttons {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .rule-btn {
+    padding: 7px 16px;
+    border-radius: 4px;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    cursor: pointer;
+    border: 1px solid;
+    transition: all 0.2s;
+  }
+  .rule-btn.green {
+    background: rgba(0,255,100,0.08);
+    border-color: var(--green-dim);
+    color: var(--green);
+  }
+  .rule-btn.green:hover { background: rgba(0,255,100,0.18); border-color: var(--green); }
+  .rule-btn.orange {
+    background: rgba(255,183,77,0.08);
+    border-color: rgba(255,183,77,0.4);
+    color: var(--orange);
+  }
+  .rule-btn.orange:hover { background: rgba(255,183,77,0.18); }
+  .rule-btn.dim {
+    background: rgba(0,50,20,0.2);
+    border-color: var(--border);
+    color: var(--text-dim);
+  }
+  .rule-btn.dim:hover { background: rgba(0,50,20,0.4); border-color: var(--border-bright); color: var(--text); }
+
+  /* GRID */
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 12px;
+    padding: 20px 32px 32px;
+  }
+
+  /* UNIT CARD */
+  .card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 16px;
+    cursor: pointer;
+    transition: all 0.2s;
+    position: relative;
+    overflow: hidden;
+  }
+  .card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--green-dim), var(--green), var(--green-dim));
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+  .card:hover { border-color: var(--border-bright); background: var(--bg3); }
+  .card:hover::before { opacity: 1; }
+  .card.expanded { border-color: var(--green); background: var(--bg3); }
+  .card.expanded::before { opacity: 1; }
+
+  .card-header { display: flex; justify-content: space-between; align-items: flex-start; }
+  .card-role {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 9px;
+    color: var(--text-dim);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+  .card-name {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--green);
+    line-height: 1.1;
+    text-shadow: 0 0 20px rgba(0,255,100,0.3);
+  }
+  .card-pts {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 15px;
+    color: var(--green);
+    font-weight: 700;
+    white-space: nowrap;
+    padding: 4px 10px;
+    background: rgba(0,255,100,0.06);
+    border: 1px solid rgba(0,255,100,0.2);
+    border-radius: 3px;
+  }
+  .card-sub {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 13px;
+    color: var(--text-dim);
+    margin-top: 6px;
+  }
+  .leader-badge {
+    display: inline-block;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 10px;
+    color: var(--green-mid);
+    background: rgba(0,255,100,0.06);
+    border: 1px solid rgba(0,255,100,0.15);
+    border-radius: 3px;
+    padding: 2px 8px;
+    margin-top: 8px;
+  }
+
+  /* CARD DETAIL */
+  .card-detail {
+    display: none;
+    margin-top: 16px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border);
+  }
+  .card.expanded .card-detail { display: block; }
+
+  .close-btn {
+    float: right;
+    background: none;
+    border: 1px solid var(--border-bright);
+    color: var(--text-dim);
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 10px;
+    padding: 3px 10px;
+    border-radius: 3px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .close-btn:hover { border-color: var(--green); color: var(--green); }
+
+  /* STATLINE */
+  .statline {
+    display: flex;
+    gap: 6px;
+    margin: 12px 0;
+    flex-wrap: wrap;
+  }
+  .stat {
+    background: rgba(0,255,100,0.05);
+    border: 1px solid rgba(0,255,100,0.12);
+    border-radius: 4px;
+    padding: 6px 10px;
+    text-align: center;
+    min-width: 48px;
+  }
+  .stat-label {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 9px;
+    color: var(--text-dim);
+    letter-spacing: 1px;
+  }
+  .stat-val {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--green);
+  }
+
+  /* SECTION LABEL */
+  .section-label {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 10px;
+    color: var(--green-mid);
+    letter-spacing: 3px;
+    margin: 14px 0 8px;
+  }
+
+  /* WEAPON */
+  .weapon {
+    background: rgba(0,255,100,0.03);
+    border: 1px solid rgba(0,255,100,0.08);
+    border-radius: 4px;
+    padding: 9px 12px;
+    margin-bottom: 7px;
+  }
+  .weapon-name {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text-bright);
+    margin-bottom: 3px;
+  }
+  .weapon-stats {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 11px;
+    color: var(--text-dim);
+  }
+  .weapon-tag {
+    display: inline-block;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 9px;
+    padding: 1px 6px;
+    border-radius: 2px;
+    margin-left: 5px;
+    vertical-align: middle;
+  }
+  .weapon-tag.green {
+    background: rgba(0,255,100,0.08);
+    border: 1px solid rgba(0,255,100,0.25);
+    color: var(--green);
+  }
+  .weapon-tag.orange {
+    background: rgba(255,183,77,0.08);
+    border: 1px solid rgba(255,183,77,0.3);
+    color: var(--orange);
+  }
+  .weapon-tag {
+    background: rgba(0,200,80,0.06);
+    border: 1px solid rgba(0,200,80,0.2);
+    color: var(--text-dim);
+  }
+
+  /* ABILITY */
+  .ability {
+    padding: 7px 0 7px 12px;
+    border-left: 2px solid rgba(0,255,100,0.3);
+    margin-bottom: 8px;
+  }
+  .ability-name {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--green);
+    margin-bottom: 2px;
+  }
+  .ability-text {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 13px;
+    color: #7aaa7a;
+    line-height: 1.5;
+  }
+  .ability-text .highlight {
+    color: var(--text-bright);
+    font-weight: 600;
+  }
+
+  /* TACTIC BOX */
+  .tactic-box {
+    background: rgba(255,87,34,0.05);
+    border: 1px solid rgba(255,87,34,0.2);
+    border-radius: 4px;
+    padding: 10px 12px;
+    margin-top: 14px;
+  }
+  .tactic-label {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 9px;
+    color: var(--red);
+    letter-spacing: 3px;
+    margin-bottom: 5px;
+  }
+  .tactic-text {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 13px;
+    color: #cc6644;
+    line-height: 1.55;
+  }
+
+  /* TOTAL BAR */
+  .total-bar {
+    padding: 16px 32px;
+    border-top: 1px solid var(--border);
+    background: rgba(5,12,8,0.9);
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 12px;
+    position: sticky;
+    bottom: 0;
+  }
+  .total-pts {
+    font-size: 20px;
+    color: var(--green);
+    font-weight: 700;
+    text-shadow: 0 0 10px rgba(0,255,100,0.4);
+  }
+
+  /* OVERLAY */
+  .overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,5,2,0.85);
+    backdrop-filter: blur(4px);
+    z-index: 1000;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+  .overlay.open { display: flex; }
+  .overlay-card {
+    background: var(--bg2);
+    border: 1px solid var(--border-bright);
+    border-radius: 8px;
+    padding: 28px;
+    max-width: 620px;
+    width: 100%;
+    max-height: 80vh;
+    overflow-y: auto;
+    position: relative;
+    box-shadow: 0 0 60px rgba(0,255,100,0.1);
+  }
+  .overlay-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--green), transparent);
+  }
+  .rule-overlay-title {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 14px;
+    color: var(--green);
+    letter-spacing: 3px;
+    margin-bottom: 16px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border);
+  }
+  .rule-body {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 14px;
+    color: #7aaa7a;
+    line-height: 1.7;
+  }
+  .rule-body b, .rule-body strong { color: var(--text-bright); }
+  .rule-body .highlight { color: var(--green); font-weight: 700; }
+  .rule-body ul { padding-left: 20px; margin: 8px 0; }
+  .rule-body li { margin-bottom: 5px; }
+  .rule-body table { width:100%; border-collapse:collapse; margin-top:10px; font-size:13px; }
+  .rule-body th { background:rgba(0,255,100,0.08); color:var(--green); font-family:'Share Tech Mono',monospace; font-size:9px; letter-spacing:2px; padding:6px 8px; text-align:left; border:1px solid rgba(0,255,100,0.1); }
+  .rule-body td { padding:7px 8px; border:1px solid rgba(0,255,100,0.06); vertical-align:top; color:#7aaa7a; }
+  .rule-body tr:nth-child(odd) td { background:rgba(0,255,100,0.02); }
+  .rule-body .cp { color:var(--red); font-weight:700; font-family:'Share Tech Mono',monospace; }
+  .rule-body .sname { color:var(--text-bright); font-weight:700; }
+  .overlay-close {
+    position: absolute;
+    top: 14px; right: 16px;
+    background: none;
+    border: 1px solid var(--border-bright);
+    color: var(--text-dim);
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 10px;
+    padding: 3px 10px;
+    border-radius: 3px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .overlay-close:hover { border-color: var(--green); color: var(--green); }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="header-title">Necron Awakened Dynasty</div>
+  <div class="header-sub">1000 PT // ULTRAMARINES ELLEN // KATTINTS EGY KÁRTYÁRA</div>
+  <div class="necron-symbol">☠</div>
+</div>
+
+<!-- RULES BAR -->
+<div class="rules-bar">
+  <div class="rules-label">// HADSEREG SZABÁLYOK — kattints a részletekért</div>
+  <div class="rules-buttons">
+    <button class="rule-btn green" onclick="openRule('rp')">Reanimation Protocols — minden körben</button>
+    <button class="rule-btn green" onclick="openRule('cp')">Command Protocols — detachment szabály</button>
+    <button class="rule-btn orange" onclick="openRule('strat')">Awakened Dynasty Stratagem-ek</button>
+    <button class="rule-btn dim" onclick="openRule('canoptek')">Canoptek szinergia</button>
+  </div>
+</div>
+
+<!-- GRID -->
+<div class="grid">
+
+  <!-- OVERLORD -->
+  <div class="card" onclick="toggleCard(this)">
+    <div class="card-header">
+      <div>
+        <div class="card-role">HQ · VEZÉR</div>
+        <div class="card-name">Overlord</div>
+      </div>
+      <div class="card-pts">85 pt</div>
+    </div>
+    <div class="card-sub">Lychguard-dal együtt · Warlord</div>
+    <div class="leader-badge">→ Lychguard vezeti</div>
+
+    <div class="card-detail">
+      <button class="close-btn" onclick="closeCard(event, this)">BEZÁR</button>
+      <div style="clear:both"></div>
+      <div class="statline">
+        <div class="stat"><div class="stat-label">M</div><div class="stat-val">6"</div></div>
+        <div class="stat"><div class="stat-label">T</div><div class="stat-val">5</div></div>
+        <div class="stat"><div class="stat-label">SV</div><div class="stat-val">3+</div></div>
+        <div class="stat"><div class="stat-label">W</div><div class="stat-val">5</div></div>
+        <div class="stat"><div class="stat-label">INV</div><div class="stat-val">4+</div></div>
+        <div class="stat"><div class="stat-label">OC</div><div class="stat-val">1</div></div>
+      </div>
+      <div class="section-label">// FEGYVERZET</div>
+      <div class="weapon">
+        <div class="weapon-name">Tachyon Arrow <span class="weapon-tag orange">ONE SHOT</span></div>
+        <div class="weapon-stats">72" | 1A | BS2+ | S16 | AP-5 | D6+2</div>
+      </div>
+      <div class="weapon">
+        <div class="weapon-name">Overlord's Blade <span class="weapon-tag orange">DEVASTATING WOUNDS</span></div>
+        <div class="weapon-stats">Melee | 4A | WS2+ | S8 | AP-3 | D2</div>
+      </div>
+      <div class="section-label">// KÉPESSÉGEK</div>
+      <div class="ability">
+        <div class="ability-name">Command Protocols</div>
+        <div class="ability-text">Amíg vezet egy egységet: <span class="highlight">+1 to hit</span> minden támadásnál (Lychguard WS3+ → WS2+).</div>
+      </div>
+      <div class="ability">
+        <div class="ability-name">My Will Be Done</div>
+        <div class="ability-text">Egyszer körönként: <span class="highlight">1 Awakened Dynasty Stratagem 0 CP-ért</span> — pl. Protocol of the Hungry Void ingyen Charge után.</div>
+      </div>
+      <div class="ability">
+        <div class="ability-name">Implacable Resilience</div>
+        <div class="ability-text">Minden rá allokált támadás <span class="highlight">-1 Damage</span> — nehéz megölni.</div>
+      </div>
+      <div class="tactic-box">
+        <div class="tactic-label">// MIKOR HASZNÁLD</div>
+        <div class="tactic-text">Lychguard-dal nyomul előre fedezékről fedezékre. Tachyon Arrow-t az 1. körben használd a legnagyobb célpontra (tank, Dreadnought). My Will Be Done: Protocol of the Hungry Void ingyen → Warscythe S9 AP-4!</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- LYCHGUARD -->
+  <div class="card" onclick="toggleCard(this)">
+    <div class="card-header">
+      <div>
+        <div class="card-role">ELITE · KÖZELHARC</div>
+        <div class="card-name">Lychguard (5x)</div>
+      </div>
+      <div class="card-pts">95 pt</div>
+    </div>
+    <div class="card-sub">Warscythe · Overlord vezeti</div>
+    <div class="leader-badge">← Overlord vezeti</div>
+
+    <div class="card-detail">
+      <button class="close-btn" onclick="closeCard(event, this)">BEZÁR</button>
+      <div style="clear:both"></div>
+      <div class="statline">
+        <div class="stat"><div class="stat-label">M</div><div class="stat-val">5"</div></div>
+        <div class="stat"><div class="stat-label">T</div><div class="stat-val">5</div></div>
+        <div class="stat"><div class="stat-label">SV</div><div class="stat-val">3+</div></div>
+        <div class="stat"><div class="stat-label">W</div><div class="stat-val">2</div></div>
+        <div class="stat"><div class="stat-label">LD</div><div class="stat-val">6+</div></div>
+        <div class="stat"><div class="stat-label">OC</div><div class="stat-val">2</div></div>
+      </div>
+      <div class="section-label">// FEGYVERZET</div>
+      <div class="weapon">
+        <div class="weapon-name">Warscythe <span class="weapon-tag orange">DEVASTATING WOUNDS</span></div>
+        <div class="weapon-stats">Melee | 2A | WS3+ | S8 | AP-3 | D2</div>
+      </div>
+      <div class="section-label">// KÉPESSÉGEK</div>
+      <div class="ability">
+        <div class="ability-name">Guardian Protocols</div>
+        <div class="ability-text">Ha Noble/Overlord vezeti: ha az ellenfél <span class="highlight">S > T5</span>, <span class="highlight">-1 wound roll</span> ellene az egész egységre.</div>
+      </div>
+      <div class="ability">
+        <div class="ability-name">Overlord buff stack</div>
+        <div class="ability-text">+1 to hit · -1 Damage (Overlord) · Guardian Protocols (-1 wound) · 4+ invuln az Overlordnak.</div>
+      </div>
+      <div class="ability">
+        <div class="ability-name">Devastating Wounds</div>
+        <div class="ability-text">6-os wound roll = Mortal Wound, <span class="highlight">semmilyen save nem segít</span> — invuln sem.</div>
+      </div>
+      <div class="tactic-box">
+        <div class="tactic-label">// MIKOR HASZNÁLD</div>
+        <div class="tactic-text">Frontális közelharci betörés. Space Marine karakterek, járművek ellen. Protocol of the Hungry Void (0 CP!): Warscythe S9 AP-4 D2. Szinte lehetetlen megölni az Overlord stackelt védelmével.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PLASMANCER -->
+  <div class="card" onclick="toggleCard(this)">
+    <div class="card-header">
+      <div>
+        <div class="card-role">HQ · CRYPTEK</div>
+        <div class="card-name">Plasmancer</div>
+      </div>
+      <div class="card-pts">55 pt</div>
+    </div>
+    <div class="card-sub">Warriors-szal együtt · Critical Hit bónusz</div>
+    <div class="leader-badge">→ Warriors vezeti</div>
+
+    <div class="card-detail">
+      <button class="close-btn" onclick="closeCard(event, this)">BEZÁR</button>
+      <div style="clear:both"></div>
+      <div class="statline">
+        <div class="stat"><div class="stat-label">M</div><div class="stat-val">5"</div></div>
+        <div class="stat"><div class="stat-label">T</div><div class="stat-val">4</div></div>
+        <div class="stat"><div class="stat-label">SV</div><div class="stat-val">4+</div></div>
+        <div class="stat"><div class="stat-label">W</div><div class="stat-val">4</div></div>
+        <div class="stat"><div class="stat-label">LD</div><div class="stat-val">6+</div></div>
+        <div class="stat"><div class="stat-label">OC</div><div class="stat-val">1</div></div>
+      </div>
+      <div class="section-label">// FEGYVERZET</div>
+      <div class="weapon">
+        <div class="weapon-name">Plasmic Lance (ranged)</div>
+        <div class="weapon-stats">18" | 3A | BS3+ | S7 | AP-2 | D2</div>
+      </div>
+      <div class="weapon">
+        <div class="weapon-name">Plasmic Lance (melee)</div>
+        <div class="weapon-stats">Melee | 3A | WS3+ | S7 | AP-2 | D2</div>
+      </div>
+      <div class="section-label">// KÉPESSÉGEK</div>
+      <div class="ability">
+        <div class="ability-name">Command Protocols</div>
+        <div class="ability-text">+1 to hit a Warriors-oknak: <span class="highlight">BS4+ → BS3+</span> amíg vezeti őket.</div>
+      </div>
+      <div class="ability">
+        <div class="ability-name">Harbinger of Destruction (Leader)</div>
+        <div class="ability-text">A Warriors <span class="highlight">Critical Hit-et kap 5+-on</span> → automatikus seb wound roll nélkül. 5-ös is elég!</div>
+      </div>
+      <div class="ability">
+        <div class="ability-name">Harbinger of Destruction (saját)</div>
+        <div class="ability-text">Movement végén (ha nem Advance/Fall Back): legközelebbi 18"-es célra 3 kocka, <span class="highlight">4+ = 1 Mortal Wound</span>.</div>
+      </div>
+      <div class="ability">
+        <div class="ability-name">Living Lightning</div>
+        <div class="ability-text">Fight Phase elején: minden 6"-es ellenséges egységre 4+-on <span class="highlight">1 Mortal Wound</span>. Berohant? Megbánja.</div>
+      </div>
+      <div class="tactic-box">
+        <div class="tactic-label">// MIKOR HASZNÁLD</div>
+        <div class="tactic-text">Mindig a Warriors tömegének közepén. Törékeny (4+ save) — a Warriors tömege védi. Ha az ellenfél berohanja a Warriorsokat, Living Lightning azonnal bünteti őket a Fight Phase elején.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- WARRIORS -->
+  <div class="card" onclick="toggleCard(this)">
+    <div class="card-header">
+      <div>
+        <div class="card-role">BATTLELINE · OBJEKTÍV</div>
+        <div class="card-name">Necron Warriors (10x)</div>
+      </div>
+      <div class="card-pts">120 pt</div>
+    </div>
+    <div class="card-sub">Gauss Reaper · Plasmancer vezeti · Reanimator mellé</div>
+    <div class="leader-badge">← Plasmancer vezeti</div>
+
+    <div class="card-detail">
+      <button class="close-btn" onclick="closeCard(event, this)">BEZÁR</button>
+      <div style="clear:both"></div>
+      <div class="statline">
+        <div class="stat"><div class="stat-label">M</div><div class="stat-val">5"</div></div>
+        <div class="stat"><div class="stat-label">T</div><div class="stat-val">4</div></div>
+        <div class="stat"><div class="stat-label">SV</div><div class="stat-val">4+</div></div>
+        <div class="stat"><div class="stat-label">W</div><div class="stat-val">1</div></div>
+        <div class="stat"><div class="stat-label">LD</div><div class="stat-val">7+</div></div>
+        <div class="stat"><div class="stat-label">OC</div><div class="stat-val">2</div></div>
+      </div>
+      <div class="section-label">// FEGYVERZET</div>
+      <div class="weapon">
+        <div class="weapon-name">Gauss Reaper <span class="weapon-tag green">LETHAL HITS</span></div>
+        <div class="weapon-stats">12" | 2A | BS4+ | S4 | AP-1 | D1</div>
+      </div>
+      <div class="section-label">// KÉPESSÉGEK</div>
+      <div class="ability">
+        <div class="ability-name">Their Number is Legion</div>
+        <div class="ability-text">Reanimation Protocols dobás <span class="highlight">újradobható</span> — szinte mindig visszajönnek.</div>
+      </div>
+      <div class="ability">
+        <div class="ability-name">Reanimation összesítve</div>
+        <div class="ability-text">
+          Alap: <span class="highlight">D3</span> seb/kör<br>
+          + Objektíven: <span class="highlight">D3+3</span> seb/kör<br>
+          + Reanimator 3"-re: <span class="highlight">D3+3+D3 ≈ 6-7</span> seb/kör!
+        </div>
+      </div>
+      <div class="ability">
+        <div class="ability-name">Critical Hit 5+-on (Plasmancer buff)</div>
+        <div class="ability-text"><span class="highlight">5-ös VAGY 6-os hit = automatikus seb</span>, wound roll nélkül. 20 lövésből sok automatikus seb.</div>
+      </div>
+      <div class="tactic-box">
+        <div class="tactic-label">// MIKOR HASZNÁLD</div>
+        <div class="tactic-text">HELYBEN MARAD — objektívet tart. 12" Gauss Reaper miatt közel kell lenniük a célhoz. Reanimator mindig pontosan 3"-re mellettük. A lista legtartósabb egysége — szinte lehetetlen teljesen kiirtani.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- REANIMATOR -->
+  <div class="card" onclick="toggleCard(this)">
+    <div class="card-header">
+      <div>
+        <div class="card-role">SUPPORT · CANOPTEK</div>
+        <div class="card-name">Canoptek Reanimator</div>
+      </div>
+      <div class="card-pts">95 pt</div>
+    </div>
+    <div class="card-sub">Mindig Warriors mellett, pontosan 3"-re!</div>
+
+    <div class="card-detail">
+      <button class="close-btn" onclick="closeCard(event, this)">BEZÁR</button>
+      <div style="clear:both"></div>
+      <div class="statline">
+        <div class="stat"><div class="stat-label">M</div><div class="stat-val">7"</div></div>
+        <div class="stat"><div class="stat-label">T</div><div class="stat-val">6</div></div>
+        <div class="stat"><div class="stat-label">SV</div><div class="stat-val">3+</div></div>
+        <div class="stat"><div class="stat-label">W</div><div class="stat-val">6</div></div>
+        <div class="stat"><div class="stat-label">FNP</div><div class="stat-val">4+</div></div>
+        <div class="stat"><div class="stat-label">OC</div><div class="stat-val">3</div></div>
+      </div>
+      <div class="section-label">// FEGYVERZET</div>
+      <div class="weapon">
+        <div class="weapon-name">Atomiser Beam</div>
+        <div class="weapon-stats">12" | 3A | BS4+ | S6 | AP-2 | D1</div>
+      </div>
+      <div class="section-label">// KÉPESSÉGEK</div>
+      <div class="ability">
+        <div class="ability-name">Nanoscarab Reanimation Beam (3" aura)</div>
+        <div class="ability-text">Baráti Necrons egység RP aktiválásakor: <span class="highlight">+D3 extra seb</span> animálódik vissza. Csak 3" hatótáv!</div>
+      </div>
+      <div class="ability">
+        <div class="ability-name">Feel No Pain 4+</div>
+        <div class="ability-text">Minden elszenvedett seb ellen <span class="highlight">4+-on megmenthető</span> — nehéz megölni.</div>
+      </div>
+      <div class="ability">
+        <div class="ability-name">Canoptek Ambush</div>
+        <div class="ability-text">Ha az ellenfél Charge-olja: <span class="highlight">ingyen Reanimation Protocols</span> aktivál azonnal.</div>
+      </div>
+      <div class="tactic-box">
+        <div class="tactic-label">// MIKOR HASZNÁLD</div>
+        <div class="tactic-text">PRIORITÁS #1 ÉLETBEN TARTANI. Mindig a Warriors mögött, pontosan 3"-re. Sosem az első vonalban. Ha meghal, a Warriors sokkal könnyebben kipusztítható — ez a lista lelke.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- HEXMARK -->
+  <div class="card" onclick="toggleCard(this)">
+    <div class="card-header">
+      <div>
+        <div class="card-role">HQ · VÉDELEM</div>
+        <div class="card-name">Hexmark Destroyer</div>
+      </div>
+      <div class="card-pts">70 pt</div>
+    </div>
+    <div class="card-sub">Immortals #1-et vezeti · Warriors védelmére</div>
+    <div class="leader-badge">→ Immortals #1 vezeti</div>
+
+    <div class="card-detail">
+      <button class="close-btn" onclick="closeCard(event, this)">BEZÁR</button>
+      <div style="clear:both"></div>
+      <div class="statline">
+        <div class="stat"><div class="stat-label">M</div><div class="stat-val">7"</div></div>
+        <div class="stat"><div class="stat-label">T</div><div class="stat-val">5</div></div>
+        <div class="stat"><div class="stat-label">SV</div><div class="stat-val">3+</div></div>
+        <div class="stat"><div class="stat-label">W</div><div class="stat-val">5</div></div>
+        <div class="stat"><div class="stat-label">LONE</div><div class="stat-val">12"</div></div>
+        <div class="stat"><div class="stat-label">OC</div><div class="stat-val">1</div></div>
+      </div>
+      <div class="section-label">// FEGYVERZET</div>
+      <div class="weapon">
+        <div class="weapon-name">Enmitic Disintegrator Pistol ×6 <span class="weapon-tag green">PISTOL</span> <span class="weapon-tag green">PRECISION</span></div>
+        <div class="weapon-stats">12" | 6A | BS2+ | S6 | AP-2 | D1</div>
+      </div>
+      <div class="section-label">// KÉPESSÉGEK</div>
+      <div class="ability">
+        <div class="ability-name">Command Protocols</div>
+        <div class="ability-text">+1 to hit az Immortalsoknak: <span class="highlight">BS3+ → BS2+-on találnak</span>.</div>
+      </div>
+      <div class="ability">
+        <div class="ability-name">Inescapable Death</div>
+        <div class="ability-text">Fire Overwatch Stratagem <span class="highlight">0 CP-ért</span>, és Overwatchban <span class="highlight">2+-on talál</span> (normálisan 6+!)</div>
+      </div>
+      <div class="ability">
+        <div class="ability-name">Multi-threat Eliminator</div>
+        <div class="ability-text">Ha az ellenfél bármely <span class="highlight">3"-es baráti egységet lő</span>: a Hexmark visszalő mintha a te Shooting Phase-ed lenne. Korlátlan alkalommal körönként!</div>
+      </div>
+      <div class="ability">
+        <div class="ability-name">Lone Operative + PRECISION</div>
+        <div class="ability-text">Csak 12"-ről célozható. PISTOL: közelharcon is lőhet. PRECISION: karaktert célozhat az egységből.</div>
+      </div>
+      <div class="tactic-box">
+        <div class="tactic-label">// MIKOR HASZNÁLD</div>
+        <div class="tactic-text">Tartsd 3"-re a Warriors+Reanimator blokkhoz. Ha az ellenfél fókusztűzzel lő a Warriorsokra, a Hexmark MINDEN sorozatnál visszavág 6 lövéssel BS2+-on. Overwatch-ban 2+ = szinte mindig talál.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- IMMORTALS #1 -->
+  <div class="card" onclick="toggleCard(this)">
+    <div class="card-header">
+      <div>
+        <div class="card-role">BATTLELINE · VÉDELEM</div>
+        <div class="card-name">Immortals #1 (5x)</div>
+      </div>
+      <div class="card-pts">70 pt</div>
+    </div>
+    <div class="card-sub">Gauss Blaster · Hexmark vezeti · Battleline</div>
+    <div class="leader-badge">← Hexmark vezeti</div>
+
+    <div class="card-detail">
+      <button class="close-btn" onclick="closeCard(event, this)">BEZÁR</button>
+      <div style="clear:both"></div>
+      <div class="statline">
+        <div class="stat"><div class="stat-label">M</div><div class="stat-val">5"</div></div>
+        <div class="stat"><div class="stat-label">T</div><div class="stat-val">5</div></div>
+        <div class="stat"><div class="stat-label">SV</div><div class="stat-val">3+</div></div>
+        <div class="stat"><div class="stat-label">W</div><div class="stat-val">1</div></div>
+        <div class="stat"><div class="stat-label">LD</div><div class="stat-val">6+</div></div>
+        <div class="stat"><div class="stat-label">OC</div><div class="stat-val">1</div></div>
+      </div>
+      <div class="section-label">// FEGYVERZET</div>
+      <div class="weapon">
+        <div class="weapon-name">Gauss Blaster <span class="weapon-tag green">LETHAL HITS</span></div>
+        <div class="weapon-stats">24" | 2A | BS3+ | S5 | AP-1 | D1</div>
+      </div>
+      <div class="section-label">// KÉPESSÉGEK</div>
+      <div class="ability">
+        <div class="ability-name">Command Protocols (Hexmark)</div>
+        <div class="ability-text"><span class="highlight">BS3+ → BS2+-on találnak</span> amíg a Hexmark vezeti őket.</div>
+      </div>
+      <div class="ability">
+        <div class="ability-name">Implacable Eradication</div>
+        <div class="ability-text">Minden támadásnál <span class="highlight">1-es wound újradobható</span>. Ha az ellenfél objektíven van: <span class="highlight">teljes wound roll újradobható!</span></div>
+      </div>
+      <div class="tactic-box">
+        <div class="tactic-label">// MIKOR HASZNÁLD</div>
+        <div class="tactic-text">A Warriors + Reanimator blokk közelében tartsd. Space Marines 3+ save ellen AP-1 értékes. Objektíven álló ellenfél ellen wound újradobás is jár = dupla hatékonyság.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- IMMORTALS #2 -->
+  <div class="card" onclick="toggleCard(this)">
+    <div class="card-header">
+      <div>
+        <div class="card-role">BATTLELINE · SZÁRNY</div>
+        <div class="card-name">Immortals #2 (5x)</div>
+      </div>
+      <div class="card-pts">70 pt</div>
+    </div>
+    <div class="card-sub">Tesla Carbine · Vezető nélkül · mobilis</div>
+
+    <div class="card-detail">
+      <button class="close-btn" onclick="closeCard(event, this)">BEZÁR</button>
+      <div style="clear:both"></div>
+      <div class="statline">
+        <div class="stat"><div class="stat-label">M</div><div class="stat-val">5"</div></div>
+        <div class="stat"><div class="stat-label">T</div><div class="stat-val">5</div></div>
+        <div class="stat"><div class="stat-label">SV</div><div class="stat-val">3+</div></div>
+        <div class="stat"><div class="stat-label">W</div><div class="stat-val">1</div></div>
+        <div class="stat"><div class="stat-label">LD</div><div class="stat-val">6+</div></div>
+        <div class="stat"><div class="stat-label">OC</div><div class="stat-val">1</div></div>
+      </div>
+      <div class="section-label">// FEGYVERZET</div>
+      <div class="weapon">
+        <div class="weapon-name">Tesla Carbine <span class="weapon-tag green">ASSAULT</span> <span class="weapon-tag green">SUSTAINED HITS 2</span></div>
+        <div class="weapon-stats">24" | 2A | BS3+ | S5 | AP-0 | D1</div>
+      </div>
+      <div class="section-label">// KÉPESSÉGEK</div>
+      <div class="ability">
+        <div class="ability-name">Implacable Eradication</div>
+        <div class="ability-text">1-es wound újradobható. Objektíven álló ellen: <span class="highlight">teljes wound újradobás</span>.</div>
+      </div>
+      <div class="ability">
+        <div class="ability-name">SUSTAINED HITS 2</div>
+        <div class="ability-text">Critical Hit (6-os) = <span class="highlight">+2 extra találat</span> automatikusan. Tömeg ellen brutális.</div>
+      </div>
+      <div class="ability">
+        <div class="ability-name">ASSAULT</div>
+        <div class="ability-text"><span class="highlight">Advance után is lőhet</span> — mozog és lő ugyanabban a körben.</div>
+      </div>
+      <div class="tactic-box">
+        <div class="tactic-label">// MIKOR HASZNÁLD</div>
+        <div class="tactic-text">Szárnyra — objektív zavarás, Advance + lövés. Tömeg ellen hatékony. Ha kapna Leadert (pl. Plasmancert): Tesla + Critical Hit 5+-on = kb. 30 találat 5 modellből!</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SKORPEKH -->
+  <div class="card" onclick="toggleCard(this)">
+    <div class="card-header">
+      <div>
+        <div class="card-role">FAST ATTACK · KÖZELHARC</div>
+        <div class="card-name">Skorpekh Destroyers (3x)</div>
+      </div>
+      <div class="card-pts">110 pt</div>
+    </div>
+    <div class="card-sub">Szárnyra · gyors betörő · Plasmacyte</div>
+
+    <div class="card-detail">
+      <button class="close-btn" onclick="closeCard(event, this)">BEZÁR</button>
+      <div style="clear:both"></div>
+      <div class="statline">
+        <div class="stat"><div class="stat-label">M</div><div class="stat-val">8"</div></div>
+        <div class="stat"><div class="stat-label">T</div><div class="stat-val">6</div></div>
+        <div class="stat"><div class="stat-label">SV</div><div class="stat-val">3+</div></div>
+        <div class="stat"><div class="stat-label">W</div><div class="stat-val">3</div></div>
+        <div class="stat"><div class="stat-label">LD</div><div class="stat-val">6+</div></div>
+        <div class="stat"><div class="stat-label">OC</div><div class="stat-val">1</div></div>
+      </div>
+      <div class="section-label">// FEGYVERZET</div>
+      <div class="weapon">
+        <div class="weapon-name">Hyperphase Thresher ×2</div>
+        <div class="weapon-stats">Melee | 4A | WS3+ | S7 | AP-2 | D2</div>
+      </div>
+      <div class="weapon">
+        <div class="weapon-name">Hyperphase Reap-blade ×1</div>
+        <div class="weapon-stats">Melee | 3A | WS3+ | S8 | AP-3 | D3</div>
+      </div>
+      <div class="section-label">// KÉPESSÉGEK</div>
+      <div class="ability">
+        <div class="ability-name">Whirling Onslaught</div>
+        <div class="ability-text">1-es hit újradobható. Ha Charge-olt: <span class="highlight">AZ ÖSSZES hit roll újradobható</span>!</div>
+      </div>
+      <div class="ability">
+        <div class="ability-name">Plasmacyte (1× csata)</div>
+        <div class="ability-text">Fight Phase-ben: az összes fegyver <span class="highlight">[DEVASTATING WOUNDS]</span>-t kap → 6-os wound = Mortal Wound, invuln sem segít.</div>
+      </div>
+      <div class="ability">
+        <div class="ability-name">Destroyer Cult</div>
+        <div class="ability-text">Charge roll <span class="highlight">újradobható</span>. Ha cél Below Half-strength: +1 Charge roll.</div>
+      </div>
+      <div class="tactic-box">
+        <div class="tactic-label">// MIKOR HASZNÁLD</div>
+        <div class="tactic-text">LEGJOBB KOMBÓ: Charge → összes hit újradobás + Plasmacyte → Devastating Wounds. Protocol of the Hungry Void (0 CP!): Reap-blade S9 AP-4 D3. Szárnyra küldöd, berohansz, pusztítasz.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- LOKHUST HD -->
+  <div class="card" onclick="toggleCard(this)">
+    <div class="card-header">
+      <div>
+        <div class="card-role">HEAVY SUPPORT · PÁNCÉLTÖRŐ</div>
+        <div class="card-name">Lokhust Heavy Dest. (2×)</div>
+      </div>
+      <div class="card-pts">100 pt</div>
+    </div>
+    <div class="card-sub">Gauss Destructor · Hátul, mozdulatlan · FLY</div>
+
+    <div class="card-detail">
+      <button class="close-btn" onclick="closeCard(event, this)">BEZÁR</button>
+      <div style="clear:both"></div>
+      <div class="statline">
+        <div class="stat"><div class="stat-label">M</div><div class="stat-val">8"</div></div>
+        <div class="stat"><div class="stat-label">T</div><div class="stat-val">6</div></div>
+        <div class="stat"><div class="stat-label">SV</div><div class="stat-val">3+</div></div>
+        <div class="stat"><div class="stat-label">W</div><div class="stat-val">4</div></div>
+        <div class="stat"><div class="stat-label">FLY</div><div class="stat-val">igen</div></div>
+        <div class="stat"><div class="stat-label">OC</div><div class="stat-val">1</div></div>
+      </div>
+      <div class="section-label">// FEGYVERZET</div>
+      <div class="weapon">
+        <div class="weapon-name">Gauss Destructor <span class="weapon-tag green">LETHAL HITS</span> <span class="weapon-tag orange">HEAVY</span></div>
+        <div class="weapon-stats">48" | 1A | BS3+ | S14 | AP-4 | D6</div>
+      </div>
+      <div class="section-label">// KÉPESSÉGEK</div>
+      <div class="ability">
+        <div class="ability-name">HEAVY</div>
+        <div class="ability-text">Ha nem mozdult ebben a körben: <span class="highlight">+1 hit roll → BS2+-on talál!</span></div>
+      </div>
+      <div class="ability">
+        <div class="ability-name">Optimised for Slaughter</div>
+        <div class="ability-text">Monster/Vehicle ellen: <span class="highlight">1-es wound roll újradobható</span>.</div>
+      </div>
+      <div class="ability">
+        <div class="ability-name">Protocol of the Vengeful Stars (1 CP)</div>
+        <div class="ability-text">Ha meglövik és modell hal: <span class="highlight">visszalő az ellenfélre</span>. Leader-rel: Ignores Cover is.</div>
+      </div>
+      <div class="tactic-box">
+        <div class="tactic-label">// MIKOR HASZNÁLD</div>
+        <div class="tactic-text">MOZDULATLANAK maradnak — fedezékbe, hátul. 2+-on találnak ha nem mozdulnak. Ultramarines Dreadnought / tank ellen küldd mindkettőt ugyanarra a célra. S14 AP-4 D6 = szinte minden meghal egy-két lövéstől.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCARABS -->
+  <div class="card" onclick="toggleCard(this)">
+    <div class="card-header">
+      <div>
+        <div class="card-role">SCREENING · ZAVAR</div>
+        <div class="card-name">Scarab Swarms (3×)</div>
+      </div>
+      <div class="card-pts">40 pt</div>
+    </div>
+    <div class="card-sub">OC: 0 — nem foglal objektívet! · FLY · 9"</div>
+
+    <div class="card-detail">
+      <button class="close-btn" onclick="closeCard(event, this)">BEZÁR</button>
+      <div style="clear:both"></div>
+      <div class="statline">
+        <div class="stat"><div class="stat-label">M</div><div class="stat-val">9"</div></div>
+        <div class="stat"><div class="stat-label">T</div><div class="stat-val">3</div></div>
+        <div class="stat"><div class="stat-label">SV</div><div class="stat-val">6+</div></div>
+        <div class="stat"><div class="stat-label">W</div><div class="stat-val">4</div></div>
+        <div class="stat"><div class="stat-label">FLY</div><div class="stat-val">igen</div></div>
+        <div class="stat"><div class="stat-label">OC</div><div class="stat-val">0</div></div>
+      </div>
+      <div class="section-label">// FEGYVERZET</div>
+      <div class="weapon">
+        <div class="weapon-name">Feeder Mandibles <span class="weapon-tag green">LETHAL HITS</span></div>
+        <div class="weapon-stats">Melee | 6A | WS5+ | S2 | AP-0 | D1</div>
+      </div>
+      <div class="section-label">// KÉPESSÉGEK</div>
+      <div class="ability">
+        <div class="ability-name">Chittering Swarm</div>
+        <div class="ability-text">Amíg Engagement Range-ben vannak: ellenfél <span class="highlight">OC értéke -1</span> (objektíven gyengébb).</div>
+      </div>
+      <div class="ability">
+        <div class="ability-name">Self-destruction</div>
+        <div class="ability-text">Fight Phase elején felrobbanhat: 2-5: <span class="highlight">D3 MW</span>, 6+: <span class="highlight">3 MW</span> az ellenségnek. (+1 Vehicle ellen)</div>
+      </div>
+      <div class="ability">
+        <div class="ability-name">Canoptek Ambush</div>
+        <div class="ability-text">Ha Charge-olják: <span class="highlight">ingyen Reanimation Protocols</span> aktivál.</div>
+      </div>
+      <div class="tactic-box">
+        <div class="tactic-label">// MIKOR HASZNÁLD</div>
+        <div class="tactic-text">Screening — Warriors/Lychguard ELÉ tedd az 1. körben. OC 0 = önmagában nem foglal objektívet! Ellenfél OC zavarása. Ha már úgyis meghalnak: robbantsd fel őket!</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- DOOMSTALKER -->
+  <div class="card" onclick="toggleCard(this)">
+    <div class="card-header">
+      <div>
+        <div class="card-role">HEAVY SUPPORT · TÜZÉRSÉG</div>
+        <div class="card-name">Canoptek Doomstalker</div>
+      </div>
+      <div class="card-pts">140 pt</div>
+    </div>
+    <div class="card-sub">Mozdulatlan = 3+-on talál · Walker · Canoptek</div>
+
+    <div class="card-detail">
+      <button class="close-btn" onclick="closeCard(event, this)">BEZÁR</button>
+      <div style="clear:both"></div>
+      <div class="statline">
+        <div class="stat"><div class="stat-label">M</div><div class="stat-val">7"</div></div>
+        <div class="stat"><div class="stat-label">T</div><div class="stat-val">8</div></div>
+        <div class="stat"><div class="stat-label">SV</div><div class="stat-val">3+</div></div>
+        <div class="stat"><div class="stat-label">W</div><div class="stat-val">12</div></div>
+        <div class="stat"><div class="stat-label">INV</div><div class="stat-val">4+</div></div>
+        <div class="stat"><div class="stat-label">OC</div><div class="stat-val">4</div></div>
+      </div>
+      <div class="section-label">// FEGYVERZET</div>
+      <div class="weapon">
+        <div class="weapon-name">Doomsday Blaster <span class="weapon-tag orange">BLAST</span> <span class="weapon-tag orange">HEAVY</span></div>
+        <div class="weapon-stats">48" | D6+1A | BS4+ | S14 | AP-3 | D3</div>
+      </div>
+      <div class="weapon">
+        <div class="weapon-name">Twin Gauss Flayer <span class="weapon-tag green">LETHAL HITS</span> <span class="weapon-tag green">TWIN-LINKED</span></div>
+        <div class="weapon-stats">24" | 1A | BS4+ | S4 | AP-0 | D1</div>
+      </div>
+      <div class="section-label">// KÉPESSÉGEK</div>
+      <div class="ability">
+        <div class="ability-name">HEAVY</div>
+        <div class="ability-text">Ha nem mozdult: <span class="highlight">+1 hit roll → BS3+-on talál</span> a Doomsday Blasterrel!</div>
+      </div>
+      <div class="ability">
+        <div class="ability-name">BLAST</div>
+        <div class="ability-text">Minden 5 modell után <span class="highlight">+1 támadás</span> — nagy csoportok ellen D6+2, D6+3... találat.</div>
+      </div>
+      <div class="ability">
+        <div class="ability-name">Sentinel Construct</div>
+        <div class="ability-text">Fire Overwatch Stratagem: <span class="highlight">5+-on talál</span> (normálisan 6+) — kellemetlen meglepetés Charge ellen.</div>
+      </div>
+      <div class="ability">
+        <div class="ability-name">DAMAGED + Deadly Demise D3</div>
+        <div class="ability-text">4 seb alatt: <span class="highlight">-1 to hit</span>. Halálkor: 6+-on <span class="highlight">D3 MW</span> minden 6"-es egységre.</div>
+      </div>
+      <div class="tactic-box">
+        <div class="tactic-label">// MIKOR HASZNÁLD</div>
+        <div class="tactic-text">MOZDULATLANAK marad — hátul, fedezékben. 3+-on talál. Egyszerre jó tömeg (BLAST) és páncél (S14 AP-3) ellen. Reanimation Protocols tartja életben — tartsd 5 seb felett, ne menjen 4 alá!</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- TOTAL BAR -->
+<div class="total-bar">
+  <span style="color: var(--text-dim); font-size:11px;">ÖSSZPONTÉRTÉK</span>
+  <span class="total-pts">1000 / 1000 pt</span>
+  <span style="color: var(--green); font-size:11px;">✓ ÉRVÉNYES</span>
+</div>
+
+<!-- RULE OVERLAY -->
+<div class="overlay" id="ruleOverlay" onclick="closeOverlay(event)">
+  <div class="overlay-card" onclick="event.stopPropagation()">
+    <button class="overlay-close" onclick="closeOverlay()">BEZÁR</button>
+    <div class="rule-overlay-title" id="overlayTitle">// SZABÁLY</div>
+    <div class="rule-body" id="overlayBody"></div>
+  </div>
+</div>
+
+<script>
+  function toggleCard(card) {
+    const isExpanded = card.classList.contains('expanded');
+    document.querySelectorAll('.card.expanded').forEach(c => c.classList.remove('expanded'));
+    if (!isExpanded) card.classList.add('expanded');
+  }
+
+  function closeCard(event, btn) {
+    event.stopPropagation();
+    btn.closest('.card').classList.remove('expanded');
+  }
+
+  const rules = {
+    rp: {
+      title: '// REANIMATION PROTOCOLS — Hadsereg Szabály',
+      body: `<b>Minden Command Phase végén</b> minden Necron egység aktiválja a Reanimation Protocols-t és <b>D3 sebet animál vissza.</b><br><br>
+Visszaanimálás sorrendje:<br>
+<ul>
+<li>Ha van modell kevesebb sebsel → az visszakapja a sebet</li>
+<li>Ha minden modell teljes sebű de hiányoznak → az első visszatér 1 sebsel</li>
+</ul>
+<br><b>Bónuszok:</b><br>
+<ul>
+<li><span class="highlight">Warriors objektíven:</span> D3+3 seb vissza körönként</li>
+<li><span class="highlight">Reanimator 3"-re:</span> +D3 extra minden aktiváláskor</li>
+<li><span class="highlight">Their Number is Legion (Warriors):</span> a dobás újradobható</li>
+<li><span class="highlight">Protocol of the Undying Legions (1 CP):</span> azonnal aktivál az ellenfél lövése/harca UTÁN</li>
+</ul>
+<br><b>Összesített maximális healing (Warriors + Objektív + Reanimator):</b><br>
+D3+3+D3 = átlag 6-7 seb/kör — szinte lehetetlen teljesen kiirtani!`
+    },
+    cp: {
+      title: '// COMMAND PROTOCOLS — Awakened Dynasty Detachment Szabály',
+      body: `<b>Amíg egy Necron Character vezet egy egységet, minden támadásnál <span class="highlight">+1 a Hit Roll-ra.</span></b><br><br>
+Ez azt jelenti:<br>
+<ul>
+<li>BS4+ egység → <span class="highlight">BS3+-on talál</span></li>
+<li>BS3+ egység → <span class="highlight">BS2+-on talál</span></li>
+<li>WS3+ közelharci → <span class="highlight">WS2+-on talál</span></li>
+</ul>
+<br><b>Ezért kell Leader minden egységbe!</b><br><br>
+A Stratagem-ek is erősebbek ha van Leader az egységben:<br>
+<ul>
+<li>Protocol of the Undying Legions: <span class="highlight">D3 helyett D3+1</span> seb</li>
+<li>Protocol of the Conquering Tyrant: wound újradobás <span class="highlight">teljes hatótávon</span> (Leader nélkül csak félhatótávon)</li>
+<li>Protocol of the Vengeful Stars: <span class="highlight">Ignores Cover</span> is jár Leader-rel</li>
+<li>Protocol of the Hungry Void: <span class="highlight">+1 AP</span> is jár Leader-rel</li>
+</ul>`
+    },
+    strat: {
+      title: '// AWAKENED DYNASTY STRATAGEM-EK',
+      body: `<table>
+<tr><th>STRATAGEM</th><th>CP</th><th>MIKOR</th><th>HATÁS</th></tr>
+<tr><td class="sname">Protocol of the Undying Legions</td><td class="cp">1</td><td>Ellenfél lövés/harc után</td><td>1 egység azonnal aktiválja RP-t → D3+1 seb (Leader-rel)</td></tr>
+<tr><td class="sname">Protocol of the Vengeful Stars</td><td class="cp">1</td><td>Ellenfél Shooting után</td><td>Visszalő az ellenfélre. Leader-rel: Ignores Cover is</td></tr>
+<tr><td class="sname">Protocol of the Hungry Void</td><td class="cp">1</td><td>Fight Phase</td><td>+1 Strength közelharci fegyvereknek. Leader-rel: +1 AP is</td></tr>
+<tr><td class="sname">Protocol of the Sudden Storm</td><td class="cp">1</td><td>Movement Phase</td><td>Ranged fegyverek [ASSAULT]-t kapnak. Leader-rel: Advance roll újradobható</td></tr>
+<tr><td class="sname">Protocol of the Conquering Tyrant</td><td class="cp">1</td><td>Shooting Phase</td><td>Teljes wound újradobás félhatótávon. Leader-rel: teljes hatótávon</td></tr>
+<tr><td class="sname">Protocol of the Eternal Guardian</td><td class="cp">1</td><td>Bármely fázis</td><td>Elpusztított Necron Infantry Character feltámad fél sebsel</td></tr>
+</table>
+<br><b>My Will Be Done (Overlord képesség):</b><br>
+Egyszer körönként az egyik fenti Stratagem <span class="highlight">0 CP-ért</span> használható!<br><br>
+<b>Legjobb kombók:</b><br>
+<ul>
+<li>Charge + Protocol of the Hungry Void (0 CP) → Lychguard Warscythe S9 AP-4</li>
+<li>Ellenfél lő → Protocol of the Undying Legions (1 CP) → D3+1 seb azonnal visszajön</li>
+<li>Ellenfél lő a Warriorsokra → Hexmark visszalő (0 CP) + Protocol of the Vengeful Stars (1 CP) = kettős visszacsapás</li>
+</ul>`
+    },
+    canoptek: {
+      title: '// CANOPTEK SZINERGIA',
+      body: `A Canoptek egységek (Reanimator, Scarab Swarms, Doomstalker) különleges képességekkel rendelkeznek:<br><br>
+<b>Reanimator + Warriors kombó:</b><br>
+<ul>
+<li>Normál: <span class="highlight">D3</span> seb/kör (átlag 2)</li>
+<li>Reanimator 3"-re: <span class="highlight">D3+D3</span> seb/kör (átlag 4)</li>
+<li>Objektíven + Reanimator: <span class="highlight">D3+3+D3</span> ≈ 6-7 seb/kör</li>
+</ul>
+A Warriors szinte lehetetlen teljesen kiirtani!<br><br>
+<b>Canoptek Ambush (Canoptek egységekre):</b><br>
+Ha az ellenfél Charge-olja bármelyik Canoptek egységedet → <span class="highlight">ingyen Reanimation Protocols</span> aktivál.<br><br>
+<b>Reactive Subroutines (1 CP):</b><br>
+Ha az ellenfél mozog 9"-en belülre egy Canoptek egységhez → az <span class="highlight">6"-et mozoghat</span> az ellenfél mozgása után.<br><br>
+<b>Countertemporal Shift (1 CP):</b><br>
+Ha egy Canoptek egységet céloz az ellenfél → <span class="highlight">csak 18"-ről célozható</span> a fázis végéig.<br><br>
+<b>Sentinel Construct (Doomstalker):</b><br>
+Fire Overwatch Stratagem: <span class="highlight">5+-on talál</span> (normálisan 6+) — nagyon kellemetlen ha az ellenfél be akar rohanni a Warriors blokkba.`
+    }
+  };
+
+  function openRule(key) {
+    const rule = rules[key];
+    document.getElementById('overlayTitle').textContent = rule.title;
+    document.getElementById('overlayBody').innerHTML = rule.body;
+    document.getElementById('ruleOverlay').classList.add('open');
+  }
+
+  function closeOverlay(event) {
+    document.getElementById('ruleOverlay').classList.remove('open');
+  }
+</script>
+
+</body>
+</html>
